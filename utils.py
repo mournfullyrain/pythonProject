@@ -13,23 +13,34 @@ def basic_param(net):
     line_num = net.line.shape[0] + net.trafo.shape[0]
 
     return bus_num, gen_num, line_num
+#(net)是pandapower的网络。ext_grid外部电网，它是一个虚拟的"电源"，用于表示外部电源注入或吸收功率，以保持整个模拟电网的平衡，作为slack bus。
+# storage：电车被视为储存能源. sgen：风光能源作为正功率发电机
 
 def gather_gen(net):
     # bus_num, gen_num, line_num = basic_param(net)
-    gen_loc = net.gen.iloc[:, 1]
+    gen_loc = net.gen.iloc[:, 1] #iloc[:, 1] 选择第二列（索引 1），该列表示每个发电机所连接的母线（节点）。
     gen_list_temp = pd.concat([gen_loc, net.res_gen.iloc[:, 0], net.gen.loc[:, 'max_p_mw']], axis=1).to_numpy()
+    #gen_loc: Bus locations.
+    #net.res_gen.iloc[:, 0]: 当前有功功率输出（单位：兆瓦），来自潮流模拟的结果（res_gen保存计算结果）。
+    #net.gen.loc[:, 'max_p_mw']: 根据发电机规格确定的最大有功功率容量（单位：兆瓦）。
+    #.to_numpy() 将 DataFrame 转换为 NumPy 数组，以便稍后更轻松地进行堆叠。
     # print(gen_list_temp)
+
     ext_grid_loc = net.ext_grid.iloc[:, 1]
     ext_grid_list = pd.concat([ext_grid_loc, net.res_ext_grid.iloc[:, 0], net.ext_grid.iloc[:, 6]], axis=1).to_numpy()
-
+    #当前仿真结果输出（net.res_ext_grid.iloc[:, 0]）。
+    #最大容量（net.ext_grid.iloc[:, 6]，即 PandaPower 的 ext_grid DataFrame 中的 'max_p_mw' 列）。
     # renewable_loc = net.sgen.iloc[:, 1]
     # renewable_list_temp = pd.concat([renewable_loc, net.res_sgen.iloc[:, 0], net.sgen.loc[:, 'max_p_mw']], axis=1).to_numpy()
 
     EV_grid_loc = net.storage.iloc[:, 1]
     EV_output_list = net.res_storage.iloc[:, 0].clip(upper=0)
+    #（存储过程中的正值表示充电/吸收功率；负值表示放电/发电。）
     EV_output_list = - EV_output_list
+    #- EV_output_list：对截断值取反，将负放电转换为正“发电”（因此电动汽车在放电时被视为发电机）。
     EV_grid_list = pd.concat([EV_grid_loc, EV_output_list, net.storage.iloc[:, 7]], axis=1).to_numpy()
-    # print(gen_list_temp, ext_grid_list, EV_grid_list)
+    #连接：总线、调整后的输出（放电时为正）、最大放电功率（net.storage.iloc[:, 7]，放电时可能为'max_p_mw'）。
+    #print(gen_list_temp, ext_grid_list, EV_grid_list)
     # print(ext_grid_list)
     # gen_list = pd.concat([gen_list_temp, ext_grid_list], ignore_index=True).sort_values(by=['bus'], axis=0,
     #                                                                                     ignore_index=True)
@@ -38,6 +49,7 @@ def gather_gen(net):
 
     return gen_list
 
+#获得所有外部电网，发电机，电车的位置，功率，和最大功率
 def gather_gen_1(net):
     # bus_num, gen_num, line_num = basic_param(net)
     gen_loc = net.gen.iloc[:, 1]
@@ -322,7 +334,7 @@ def modify_case33(net, gen_list, EV_list, max_pw_list, PV_list, max_pv_list):
     # pn.create.create_gen(net, 18, 20, 1.05, max_p_mw=100)
     # pn.create.create_gen(net, 22, 20, 1.05, max_p_mw=100)
     # pn.create.create_gen(net, 25, 20, 1.05, max_p_mw=100)
-    # pn.create.create_gen(net, 33, 20, 1.05, max_p_mw=100)
+    # pn.crea te.create_gen(net, 33, 20, 1.05, max_p_mw=100)
 
 
 
