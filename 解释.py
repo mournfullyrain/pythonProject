@@ -22,10 +22,10 @@ ev_instances = []
 
 # 2.电动车、发电机和可再生能源的初始化
 # EV_list = np.array([9, 10, 11, 12, 13, 14, 19, 23, 26, 27, 28, 29, 30]) - 1
-EV_list = np.array([9, 10, 19, 23, 27, 28]) - 1     # 指定电动车连接的母线编号
+EV_list = np.array([9, 10, 19, 23, 27, 28]) - 1     # 指定电动车连接的母线编号 要修改，不改-1
 gen_list = np.array([3, 6, 18, 33]) - 1     # 指定柴油发电机连接的母线编号。
 gen_pw_list = [0.001, 0.001, 0.001, 0.001]      # 柴油发电机的初始功率输出（极小值）
-renewable_list = np.array([6, 7, 8, 9, 10, 28, 29, 22, 25, 26, 33]) - 1
+renewable_list = np.array([6, 7, 8, 9, 10, 28, 29, 22, 25, 26, 33]) - 1 #要修改，不改-1
 renewable_pw_list = np.ones(len(renewable_list)) * 100      # 指定可再生能源（如光伏和风电）连接的母线编号及其额定功率。
 
 # 3.碳排放曲线的生成
@@ -41,7 +41,7 @@ GCI_curve = np.vstack([GCI_curve_ext, GCI_curve, GCI_curve, GCI_curve, GCI_curve
                        GCI_curve_EV, GCI_curve_EV, GCI_curve_EV, GCI_curve_EV,
                        GCI_curve_EV, GCI_curve_EV, GCI_curve_EV, GCI_curve_EV,
                        GCI_curve_EV, GCI_curve_EV, GCI_curve_EV, GCI_curve_EV])
-# np.vstack 是什么？
+
 #这是干嘛的？
 CBD_list = np.arange(0, 3)
 residential_list = np.arange(3, 6)
@@ -148,6 +148,7 @@ for i in range(96 * 7):
                              renewable_output.iloc[i, :], EV_output)
     # 更新电网的负载、柴油发电、可再生能源发电和电动车输出。
     curtail_EV, curtail_PV, truncate, info = pp.run_CEF() #使用 run_CEF 运行潮流计算，获取电网的运行状态（如发电量、排放量、线路损耗等）
+
 
     avg_station_charge = sum(average_station_charge) / np.sum(C_list)
 

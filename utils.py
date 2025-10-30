@@ -73,6 +73,7 @@ def gather_gen_1(net):
     # print(gen_list)
 
     return np.clip(gen_list, a_min=0, a_max=None)
+#获得所有外部电网，发电机，风光能,电车的位置，功率，和最大功率，并把最小值自动设为0
 
 def gather_line(net):
     line_loc = pd.DataFrame(np.vstack([net.line.iloc[:, 2:4].to_numpy(), net.trafo.iloc[:, 2:4].to_numpy()]))
@@ -87,7 +88,7 @@ def gather_line(net):
             line_info.iloc[i, 2] = -line_info.iloc[i, 2]
 
     return line_info
-
+#获得所有line和transformerd 起始和终点位置，功率，线损，输送功率永远为正
 
 def calculate_next_i(charge_curve, i):
     """Calculate next SoC based on charging curve
@@ -181,7 +182,7 @@ def charging_curve(i_num):
     discharge_info = np.vstack([discharge_charge_rate, discharge_next_list, discharge_charge_list])
 
     return fast_charge_info, normal_charge_info, discharge_info
-#已阅
+#已阅 创建包含快充，普充，放电的充电速率，充电下一时间步电量和充电曲线 列表
 
 def control_discharge_curve(control_signal, discharge_info):
     """
@@ -221,7 +222,7 @@ def calculate_charge(C_list, D_list, p_list, u_list, v_list, i_num, fp, st, p_ru
     total_use = np.sum(np.multiply(D_list, (np.ones(i_num) - p_list) * (1 - st))) * average_run_rate
 
     return total_charge, total_use, total_discharge
-
+#返回不同i的总充电，不同i的总放电，不同i的运行使用电量
 
 def calculate_charge_control(C_list, D_list, p_list, u_list, v_list, i_num, fp, st, p_run, charge_curve_fast, charge_curve_normal, discharge_curve):
     # total_charge = np.sum(np.multiply(np.multiply(C_list, np.multiply(
@@ -235,7 +236,7 @@ def calculate_charge_control(C_list, D_list, p_list, u_list, v_list, i_num, fp, 
     total_use = np.sum(np.multiply(D_list, (np.ones(i_num) - p_list) * (1 - st))) * average_run_rate
 
     return total_charge, total_use, total_discharge
-
+#同上
 
 def return_list(state_list, i_num):
     return state_list[:i_num], state_list[i_num:]
@@ -254,7 +255,7 @@ def solve_lrp(P):
     steady_state_vector = np.linalg.solve(A, b)
 
     return steady_state_vector
-
+#不用看
 
 def solve_lrp_gpu(P):
     # Check if a GPU is available

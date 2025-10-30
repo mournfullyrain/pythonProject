@@ -54,7 +54,7 @@ load_data_commercial_sample = pd.read_csv('load_sample_commercial.csv').iloc[:28
 PV_data_sample = pd.read_csv('PV_data_sample.csv').iloc[:, 1]
 wind_data_sample = pd.read_csv('wind_data_sample.csv').iloc[:, 1]
 
-day_length = 30
+day_length = 30 #需要改成24
 load_num = 33
 pv_num = 7
 wind_num = 4

@@ -129,7 +129,7 @@ class EV_V2G_Control:
         normal_charge_list = np.concatenate((np.ones(11) * 2, np.ones(80) * 3, np.ones(5) * 2, np.ones(5 * 1)))
 
         return fast_charge_list, normal_charge_list
-#已阅
+#已阅 创建快充，普充曲线列表
     def calculate_next_i(self, charge_curve, i):
         """Calculate next SoC based on charging curve"""
         # print(charge_curve[i] + i)
@@ -151,7 +151,8 @@ class EV_V2G_Control:
             next_state = int(i + j + (1 - time_fra) * charge_curve[int(i + charge_curve[i])])
 
         return next_state
-#已阅
+#已阅 计算不同电量i时，返回每15分钟的充电的下一电量
+
     def calculate_next_charging(self):
         """Formulate state transition indication list based on charging curve"""
         fast_charge_rate, normal_charge_rate = self.charging_curve()
@@ -167,7 +168,8 @@ class EV_V2G_Control:
         normal_charge_list = np.vstack([normal_charge_rate, normal_next_list])
 
         return fast_charge_list, normal_charge_list
-#已阅
+#已阅 返回0-100的电量中，每一个i所对应的下一电量和充电速率，的列表
+
     def calculate_u_p_v(self, i):
         """Calculate Pi and Qi for disconnection and connection probability"""
         u_it = (1 / (1 + np.exp(-self.k_u * (i - self.x_u * self.t_u)))) * (1 - (i) / 1000) + (i) / 1000
@@ -179,22 +181,22 @@ class EV_V2G_Control:
         # print(u_it)
 
         return u_it, p_it, v_j
-#已阅
+#已阅 返回不同i下的u p v的概率
     def calculate_u_p_v_list(self):
         """Calculate transition probability varying with i and a fixed given j"""
         for i in range(self.i_num):
             self.u_list[i], self.p_list[i], self.v_list[i] = self.calculate_u_p_v(i)
             # print(self.calculate_u_p_v(i))
-
+# 0-100的电量中，每一个i所对应的u,p,v，的列表
     def set_i(self, i):
         """Set current SOC"""
         self.i = i
-
+#已阅
     def set_PQ_list(self, Pi_list, Qi_list):
         """Set value for Pi and Qi list from outer operation"""
         self.Pi_list = Pi_list
         self.Qi_list = Qi_list
-
+##已阅，不懂
     def control_v_list(self):
         """Adjust V list for a control signal to control the charge/discharge behaviors
         Example: all discharge for v=1 and all charge for v=0"""
@@ -252,7 +254,7 @@ class EV_V2G_Control:
         #     self.v_list[self.contract_1: self.i_num] = np.hstack([v_list_1, v_list_2])
         # else:
         #     self.v_list[self.contract_1: self.i_num] = np.ones(self.i_num - self.contract_1) * 0.5
-
+#不懂
     def formulate_Markov_chain(self):
         """Calculate Ps_di and Ps_ci with corresponding Pi and Di
 
@@ -268,7 +270,7 @@ class EV_V2G_Control:
         M.iloc[0, self.i_num] += self.u_list[0]
 
         """From SoC 1 ~ 99 for at station
-        For at station, EV can charge, V to G, or departure"""
+        For at station, EV can charge, V to G, or departure， self.charge_curve_fast[1, i + 1]代表充电的下一时间步的电量"""
         for i in range(self.i_num - 2):
             M.iloc[i + 1, self.charge_curve_fast[1, i + 1].astype(int)] += (1 - self.v_list[i + 1]) * (
                         1 - self.u_list[i + 1]) * self.fp
@@ -310,8 +312,9 @@ class EV_V2G_Control:
 
         return M.to_numpy(), None, None, None
 
+#返回马尔科夫V2G转移矩阵
     def calculate_charge(self, C_list, D_list):
-
+        """计算不同i的平均充电速度，行驶过程中的加权平均能耗率，不同i的总充电，不同i的总放电，不同i的运行使用电量"""
         average_charging_rate = self.fp * self.charge_curve_fast[2, :] + (1 - self.fp) * self.charge_curve_normal[2, :]
         average_run_rate = self.p_run + 2 * (1 - self.p_run)
         total_charge = np.sum(np.multiply(C_list, np.multiply(average_charging_rate, np.multiply(
